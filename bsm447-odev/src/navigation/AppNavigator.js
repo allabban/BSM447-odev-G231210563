@@ -1,5 +1,4 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,9 +15,16 @@ function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: '#0B0E14' },
+        headerTintColor: '#FFE81F',
+        headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
-        tabBarActiveTintColor: '#1E3A8A',
-        tabBarInactiveTintColor: '#6B7280',
+        tabBarStyle: {
+          backgroundColor: '#0B0E14',
+          borderTopColor: '#1F2937',
+        },
+        tabBarActiveTintColor: '#FFE81F',
+        tabBarInactiveTintColor: '#9CA3AF',
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
           if (route.name === 'ListTab') {
@@ -47,21 +53,25 @@ function MainTabs() {
 // Ana Stack: Alt sekmelerin üzerinde Detay ekranını açar
 export default function AppNavigator() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen
-          name="HomeTabs"
-          component={MainTabs}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Detail"
-          component={DetailScreen}
-          options={({ route }) => ({
-            title: route.params?.starship?.name || 'Detay',
-          })}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: '#0B0E14' },
+        headerTintColor: '#FFE81F',
+        headerTitleStyle: { fontWeight: 'bold' },
+      }}
+    >
+      <Stack.Screen
+        name="HomeTabs"
+        component={MainTabs}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Detay"
+        component={DetailScreen}
+        options={({ route }) => ({
+          title: route.params?.starship?.name || 'Detay',
+        })}
+      />
+    </Stack.Navigator>
   );
 }
