@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = '@swapi_saved_starships';
+const STORAGE_KEY = '@bsm447_k24_saved_starships';
 
 // Kaydedilen tüm yıldız gemilerini getirir
 export async function getSavedStarships() {
@@ -19,27 +19,23 @@ export async function isStarshipSaved(url) {
   return saved.some((item) => item.url === url);
 }
 
-// Yıldız gemisini kaydeder (zaten varsa tekrar eklemez)
-export async function saveStarship(starship) {
+// Kaydet / Kaydedilenlerden çıkar işlemini tek fonksiyonda yapar
+export async function toggleSaveStarship(starship) {
   try {
     const saved = await getSavedStarships();
     const exists = saved.some((item) => item.url === starship.url);
-    if (!exists) {
-      const updated = [starship, ...saved];
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    }
-  } catch (error) {
-    console.error('Kaydetme hatası:', error);
-  }
-}
 
-// Yıldız gemisini kaydedilenlerden çıkarır
-export async function removeStarship(url) {
-  try {
-    const saved = await getSavedStarships();
-    const updated = saved.filter((item) => item.url !== url);
+    let updated;
+    if (exists) {
+      updated = saved.filter((item) => item.url !== starship.url);
+    } else {
+      updated = [starship, ...saved];
+    }
+
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    return !exists;
   } catch (error) {
-    console.error('Silme hatası:', error);
+    console.error('Kaydetme durumu değiştirilirken hata oluştu:', error);
+    return false;
   }
 }
