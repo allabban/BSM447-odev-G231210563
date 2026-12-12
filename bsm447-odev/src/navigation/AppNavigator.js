@@ -1,7 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createDrawerNavigator } from '@react-navigation/drawer';
 import { Ionicons } from '@expo/vector-icons';
 
 import ListScreen from '../screens/ListScreen';
@@ -11,14 +10,16 @@ import AboutScreen from '../screens/AboutScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
-const Drawer = createDrawerNavigator();
 
-// Alt sekmeler: Liste ve Kaydedilenler (Görev #26 uyumlu etiket/simge)
+// Alt sekmeler: Liste, Kaydedilenler ve Hakkında (Görev #25 & #26)
 function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerShown: false,
+        headerStyle: { backgroundColor: '#0B0E14' },
+        headerTintColor: '#FFE81F',
+        headerTitleStyle: { fontWeight: 'bold' },
+        headerTitleAlign: 'center',
         tabBarStyle: {
           backgroundColor: '#0B0E14',
           borderTopColor: '#1F2937',
@@ -31,6 +32,8 @@ function MainTabs() {
             iconName = focused ? 'rocket' : 'rocket-outline';
           } else if (route.name === 'SavedTab') {
             iconName = focused ? 'bookmark' : 'bookmark-outline';
+          } else if (route.name === 'AboutTab') {
+            iconName = focused ? 'information-circle' : 'information-circle-outline';
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
@@ -39,61 +42,23 @@ function MainTabs() {
       <Tab.Screen
         name="ListTab"
         component={ListScreen}
-        options={{ tabBarLabel: 'Yıldız Gemileri' }}
+        options={{ title: 'Yıldız Gemileri', tabBarLabel: 'Liste' }}
       />
       <Tab.Screen
         name="SavedTab"
         component={SavedScreen}
-        options={{ tabBarLabel: 'Kaydedilenler' }}
+        options={{ title: 'Kaydedilenler', tabBarLabel: 'Kaydedilenler' }}
+      />
+      <Tab.Screen
+        name="AboutTab"
+        component={AboutScreen}
+        options={{ title: 'Hakkında', tabBarLabel: 'Hakkında' }}
       />
     </Tab.Navigator>
   );
 }
 
-// Yan Menü (Drawer): Ana Sayfa (Sekmeler) ve Hakkında (Görev #25)
-function DrawerNavigator() {
-  return (
-    <Drawer.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: '#0B0E14' },
-        headerTintColor: '#FFE81F',
-        headerTitleStyle: { fontWeight: 'bold' },
-        headerTitleAlign: 'center',
-        drawerStyle: {
-          backgroundColor: '#0B0E14',
-        },
-        drawerActiveTintColor: '#FFE81F',
-        drawerInactiveTintColor: '#D1D5DB',
-        drawerActiveBackgroundColor: '#161B26',
-      }}
-    >
-      <Drawer.Screen
-        name="HomeDrawer"
-        component={MainTabs}
-        options={{
-          title: 'Star Wars Ansiklopedisi',
-          drawerLabel: 'Yıldız Gemileri',
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="rocket-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Drawer.Screen
-        name="AboutDrawer"
-        component={AboutScreen}
-        options={{
-          title: 'Hakkında',
-          drawerLabel: 'Hakkında',
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="information-circle-outline" size={size} color={color} />
-          ),
-        }}
-      />
-    </Drawer.Navigator>
-  );
-}
-
-// Ana Stack: Drawer ve Alt Sekmelerin üzerinde Detay ekranını açar
+// Ana Stack: Alt sekmelerin üzerinde Detay ekranını açar
 export default function AppNavigator() {
   return (
     <Stack.Navigator
@@ -104,8 +69,8 @@ export default function AppNavigator() {
       }}
     >
       <Stack.Screen
-        name="RootDrawer"
-        component={DrawerNavigator}
+        name="HomeTabs"
+        component={MainTabs}
         options={{ headerShown: false }}
       />
       <Stack.Screen
