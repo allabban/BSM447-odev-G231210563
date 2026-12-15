@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 const BASE_API_URL = 'https://swapi.dev/api/starships/';
 const LAST_SEARCH_KEY = '@bsm447_k24_last_search';
-
+import { useTheme } from '../context/ThemeContext';
 function formatValue(val) {
   if (!val || String(val).trim().toLowerCase() === 'unknown') {
     return 'Bilinmiyor';
