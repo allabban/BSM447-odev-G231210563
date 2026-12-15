@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
 
 const BASE_API_URL = 'https://swapi.dev/api/starships/';
 const LAST_SEARCH_KEY = '@bsm447_k24_last_search';
