@@ -10,19 +10,24 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getSavedStarships } from '../storage/favoritesStorage';
 
+function formatValue(val) {
+  if (!val || String(val).trim().toLowerCase() === 'unknown') {
+    return 'Bilinmiyor';
+  }
+  return String(val);
+}
+
 export default function SavedScreen({ navigation }) {
-  const [savedStarships, setSavedStarships] = useState([]);
+  const [savedShips, setSavedShips] = useState([]);
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
-      getSavedStarships().then((data) => {
-        if (isActive) {
-          setSavedStarships(data);
-        }
+      let active = true;
+      getSavedStarships().then((list) => {
+        if (active) setSavedShips(list);
       });
       return () => {
-        isActive = false;
+        active = false;
       };
     }, [])
   );
@@ -33,16 +38,19 @@ export default function SavedScreen({ navigation }) {
       onPress={() => navigation.navigate('Detay', { starship: item })}
       activeOpacity={0.75}
     >
-      <View style={styles.cardContent}>
-        <Ionicons name="bookmark" size={20} color="#FFE81F" style={styles.cardIcon} />
-        <View style={styles.textContainer}>
-          <Text style={styles.shipName}>{item.name}</Text>
-          <Text style={styles.shipModel}>
-            {!item.model || item.model.toLowerCase() === 'unknown'
-              ? 'Bilinmiyor'
-              : item.model}
-          </Text>
-        </View>
+      <Ionicons
+        name="bookmark"
+        size={22}
+        color="#FFE81F"
+        style={styles.cardIcon}
+      />
+      <View style={styles.cardTextBox}>
+        <Text style={styles.shipName} numberOfLines={1}>
+          {item.name}
+        </Text>
+        <Text style={styles.shipModel} numberOfLines={1}>
+          {formatValue(item.model)}
+        </Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
     </TouchableOpacity>
@@ -51,19 +59,16 @@ export default function SavedScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <FlatList
-        data={savedStarships}
+        data={savedShips}
         keyExtractor={(item) => item.url}
         renderItem={renderItem}
         contentContainerStyle={
-          savedStarships.length === 0 ? styles.emptyContainer : styles.listContent
+          savedShips.length === 0 ? styles.emptyContainer : styles.listContent
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Ionicons name="bookmark-outline" size={48} color="#4B5563" />
-            <Text style={styles.emptyTitle}>Henüz kaydedilen gemi yok</Text>
-            <Text style={styles.emptySubtitle}>
-              Yıldız gemileri listesinden bir gemiye dokunup kaydedebilirsiniz.
-            </Text>
+            <Ionicons name="bookmark-outline" size={54} color="#9CA3AF" />
+            <Text style={styles.emptyText}>Henüz kayıt yok</Text>
           </View>
         }
       />
@@ -88,48 +93,36 @@ const styles = StyleSheet.create({
   emptyBox: {
     alignItems: 'center',
   },
-  emptyTitle: {
-    color: '#E5E7EB',
-    fontSize: 18,
-    fontWeight: '600',
-    marginTop: 12,
-  },
-  emptySubtitle: {
+  emptyText: {
     color: '#9CA3AF',
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 6,
+    fontSize: 16,
+    marginTop: 12,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     backgroundColor: '#161B26',
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 10,
-    borderWidth: 1,
     borderColor: '#1F2937',
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 10,
   },
   cardIcon: {
     marginRight: 12,
   },
-  textContainer: {
+  cardTextBox: {
     flex: 1,
+    marginRight: 8,
   },
   shipName: {
-    color: '#F9FAFB',
+    color: '#FFE81F',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   shipModel: {
     color: '#9CA3AF',
-    fontSize: 13,
+    fontSize: 12,
     marginTop: 2,
   },
 });

@@ -1,52 +1,35 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
-
 
 export default function AboutScreen() {
-  const { colors } = useTheme();
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <Ionicons name="planet" size={54} color={colors.accent} />
-        <Text style={[styles.appTitle, { color: colors.accent }]}>
-          Star Wars Ansiklopedisi
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.subtext }]}>
-          K24 · Yıldız Gemileri (SWAPI)
-        </Text>
+    <View style={styles.container}>
+      <View style={styles.card}>
+        <Ionicons name="planet" size={54} color="#FFE81F" />
+        <Text style={styles.appTitle}>Star Wars Ansiklopedisi</Text>
+        <Text style={styles.subtitle}>K24 · Yıldız Gemileri (SWAPI)</Text>
 
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        <View style={styles.divider} />
 
         <View style={styles.row}>
-          <Text style={[styles.label, { color: colors.subtext }]}>Ad Soyad</Text>
-          <Text style={[styles.value, { color: colors.text }]}>Abdullah</Text>
+          <Text style={styles.label}>Ad Soyad</Text>
+          <Text style={styles.value}>Abdullah Allabban</Text>
         </View>
 
         <View style={styles.row}>
-          <Text style={[styles.label, { color: colors.subtext }]}>Öğrenci No</Text>
-          <Text style={[styles.value, { color: colors.text }]}>G231210563</Text>
+          <Text style={styles.label}>Öğrenci No</Text>
+          <Text style={styles.value}>G231210563</Text>
         </View>
 
         <View style={styles.row}>
-          <Text style={[styles.label, { color: colors.subtext }]}>Ders</Text>
-          <Text style={[styles.value, { color: colors.text }]}>
-            BSM447 Mobil Uygulama Geliştirme
-          </Text>
+          <Text style={styles.label}>Ders</Text>
+          <Text style={styles.value}>BSM447 Mobil Uygulama Geliştirme</Text>
         </View>
 
         <View style={styles.row}>
-          <Text style={[styles.label, { color: colors.subtext }]}>
-            Uygulama Sürümü
-          </Text>
-          <Text style={[styles.value, { color: colors.text }]}>1.0.0</Text>
+          <Text style={styles.label}>Uygulama Sürümü</Text>
+          <Text style={styles.value}>1.0.0</Text>
         </View>
       </View>
     </View>
@@ -56,26 +39,32 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0B0E14',
     justifyContent: 'center',
     padding: 20,
   },
   card: {
+    backgroundColor: '#161B26',
+    borderColor: '#1F2937',
     borderRadius: 14,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
   },
   appTitle: {
+    color: '#FFE81F',
     fontSize: 22,
     fontWeight: 'bold',
     marginTop: 12,
     textAlign: 'center',
   },
   subtitle: {
+    color: '#9CA3AF',
     fontSize: 14,
     marginTop: 4,
   },
   divider: {
+    backgroundColor: '#1F2937',
     height: 1,
     width: '100%',
     marginVertical: 20,
@@ -87,9 +76,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   label: {
+    color: '#9CA3AF',
     fontSize: 14,
   },
   value: {
+    color: '#F9FAFB',
     fontSize: 14,
     fontWeight: '600',
   },

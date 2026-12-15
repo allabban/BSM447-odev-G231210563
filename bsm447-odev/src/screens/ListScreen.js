@@ -6,15 +6,14 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  Switch,
   StyleSheet,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 
-const BASE_API_URL = 'https://swapi.dev/api/starships/';
+const API_URL = 'https://swapi.dev/api/starships/';
 const LAST_SEARCH_KEY = '@bsm447_k24_last_search';
-import { useTheme } from '../context/ThemeContext';
+
 function formatValue(val) {
   if (!val || String(val).trim().toLowerCase() === 'unknown') {
     return 'Bilinmiyor';
@@ -23,8 +22,6 @@ function formatValue(val) {
 }
 
 export default function ListScreen({ navigation }) {
-  const { colors } = useTheme();
-
   const [starships, setStarships] = useState([]);
   const [nextUrl, setNextUrl] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,10 +33,6 @@ export default function ListScreen({ navigation }) {
   const [loadMoreError, setLoadMoreError] = useState(null);
 
   const [numCols, setNumCols] = useState(1);
-  const [showSubtitle, setShowSubtitle] = useState(true);
-  const [isReversed, setIsReversed] = useState(false);
-  const [isSortedAZ, setIsSortedAZ] = useState(false);
-  const [pageParam, setPageParam] = useState(1);
 
   useEffect(() => {
     AsyncStorage.getItem(LAST_SEARCH_KEY).then((savedQuery) => {
@@ -58,11 +51,11 @@ export default function ListScreen({ navigation }) {
     }
   };
 
-  const fetchStarships = async (page = pageParam) => {
+  const fetchStarships = async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${BASE_API_URL}?page=${page}`);
+      const response = await fetch(API_URL);
       if (!response.ok) {
         throw new Error(`Sunucu hatası: ${response.status}`);
       }
@@ -77,8 +70,8 @@ export default function ListScreen({ navigation }) {
   };
 
   useEffect(() => {
-    fetchStarships(pageParam);
-  }, [pageParam]);
+    fetchStarships();
+  }, []);
 
   const handleLoadMore = async () => {
     if (!nextUrl || loadingMore) return;
@@ -100,49 +93,33 @@ export default function ListScreen({ navigation }) {
     }
   };
 
-  const processedStarships = (() => {
-    let list = starships.filter((ship) =>
-      ship.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
-    );
-    if (isSortedAZ) {
-      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    }
-    if (isReversed) {
-      list = [...list].reverse();
-    }
-    return list;
-  })();
+  const filteredStarships = starships.filter((ship) =>
+    ship.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
 
   if (loading) {
     return (
-      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.accent} />
-        <Text style={[styles.statusText, { color: colors.text }]}>
-          Yükleniyor...
-        </Text>
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#FFE81F" />
+        <Text style={styles.statusText}>Yükleniyor...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        <Ionicons name="cloud-offline-outline" size={56} color={colors.danger} />
-        <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
-        <TouchableOpacity
-          style={[styles.retryButton, { backgroundColor: colors.accent }]}
-          onPress={() => fetchStarships(pageParam)}
-        >
-          <Text style={[styles.retryButtonText, { color: colors.accentText }]}>
-            Tekrar dene
-          </Text>
+      <View style={styles.centerContainer}>
+        <Ionicons name="cloud-offline-outline" size={56} color="#EF4444" />
+        <Text style={styles.errorText}>{error}</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={fetchStarships}>
+          <Text style={styles.retryButtonText}>Tekrar dene</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
   const renderItem = ({ item, index }) => {
-    const rowBg = index % 2 === 0 ? colors.card : colors.cardAlt;
+    const rowBg = index % 2 === 0 ? '#161B26' : '#1F2937';
     const initial = item.name ? item.name.charAt(0).toUpperCase() : '?';
 
     return (
@@ -151,7 +128,6 @@ export default function ListScreen({ navigation }) {
           styles.card,
           {
             backgroundColor: rowBg,
-            borderColor: colors.border,
             flex: numCols === 2 ? 1 : undefined,
             marginHorizontal: numCols === 2 ? 4 : 0,
           },
@@ -159,34 +135,30 @@ export default function ListScreen({ navigation }) {
         onPress={() => navigation.navigate('Detay', { starship: item })}
         activeOpacity={0.75}
       >
-        <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-          <Text style={[styles.avatarText, { color: colors.accentText }]}>
-            {initial}
-          </Text>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{initial}</Text>
         </View>
 
         <View style={styles.cardTextBox}>
           <Text
-            style={[styles.shipName, { color: colors.accent }]}
+            style={styles.shipName}
             numberOfLines={1}
             ellipsizeMode="tail"
           >
             {index + 1}. {item.name}
           </Text>
 
-          {showSubtitle && (
-            <Text
-              style={[styles.shipModel, { color: colors.subtext }]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {formatValue(item.model)}
-            </Text>
-          )}
+          <Text
+            style={styles.shipModel}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {formatValue(item.model)}
+          </Text>
         </View>
 
         {numCols === 1 && (
-          <Ionicons name="chevron-forward" size={20} color={colors.subtext} />
+          <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
         )}
       </TouchableOpacity>
     );
@@ -198,22 +170,18 @@ export default function ListScreen({ navigation }) {
     return (
       <View style={styles.footerContainer}>
         {loadMoreError ? (
-          <Text style={[styles.loadMoreErrorText, { color: colors.danger }]}>
-            {loadMoreError}
-          </Text>
+          <Text style={styles.loadMoreErrorText}>{loadMoreError}</Text>
         ) : null}
 
         <TouchableOpacity
-          style={[styles.loadMoreButton, { backgroundColor: colors.accent }]}
+          style={styles.loadMoreButton}
           onPress={handleLoadMore}
           disabled={loadingMore}
         >
           {loadingMore ? (
-            <ActivityIndicator size="small" color={colors.accentText} />
+            <ActivityIndicator size="small" color="#0B0E14" />
           ) : (
-            <Text style={[styles.loadMoreText, { color: colors.accentText }]}>
-              Daha fazla
-            </Text>
+            <Text style={styles.loadMoreText}>Daha fazla</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -221,143 +189,63 @@ export default function ListScreen({ navigation }) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.searchContainer,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
+    <View style={styles.container}>
+      <View style={styles.searchContainer}>
         <Ionicons
           name="search"
           size={20}
-          color={colors.subtext}
+          color="#9CA3AF"
           style={styles.searchIcon}
         />
         <TextInput
-          style={[styles.searchInput, { color: colors.text }]}
+          style={styles.searchInput}
           placeholder="Yıldız gemisi ara..."
-          placeholderTextColor={colors.subtext}
+          placeholderTextColor="#9CA3AF"
           value={searchQuery}
           onChangeText={handleSearchChange}
           autoCorrect={false}
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => handleSearchChange('')}>
-            <Ionicons name="close-circle" size={20} color={colors.subtext} />
+            <Ionicons name="close-circle" size={20} color="#9CA3AF" />
           </TouchableOpacity>
         )}
       </View>
 
-      <View style={styles.controlsRow}>
-        <TouchableOpacity
+      <TouchableOpacity
+        style={[
+          styles.layoutButton,
+          numCols === 2 && styles.layoutButtonActive,
+        ]}
+        onPress={() => setNumCols((prev) => (prev === 1 ? 2 : 1))}
+        activeOpacity={0.8}
+      >
+        <Ionicons
+          name={numCols === 1 ? 'grid-outline' : 'list-outline'}
+          size={18}
+          color={numCols === 2 ? '#0B0E14' : '#FFE81F'}
+        />
+        <Text
           style={[
-            styles.chipButton,
-            {
-              backgroundColor: isSortedAZ ? colors.accent : colors.card,
-              borderColor: colors.border,
-            },
+            styles.layoutButtonText,
+            numCols === 2 && styles.layoutButtonTextActive,
           ]}
-          onPress={() => setIsSortedAZ((prev) => !prev)}
         >
-          <Text
-            style={[
-              styles.chipText,
-              { color: isSortedAZ ? colors.accentText : colors.text },
-            ]}
-          >
-            A-Z
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.chipButton,
-            {
-              backgroundColor: isReversed ? colors.accent : colors.card,
-              borderColor: colors.border,
-            },
-          ]}
-          onPress={() => setIsReversed((prev) => !prev)}
-        >
-          <Text
-            style={[
-              styles.chipText,
-              { color: isReversed ? colors.accentText : colors.text },
-            ]}
-          >
-            Ters
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.chipButton,
-            {
-              backgroundColor: numCols === 2 ? colors.accent : colors.card,
-              borderColor: colors.border,
-            },
-          ]}
-          onPress={() => setNumCols((prev) => (prev === 1 ? 2 : 1))}
-        >
-          <Text
-            style={[
-              styles.chipText,
-              { color: numCols === 2 ? colors.accentText : colors.text },
-            ]}
-          >
-            {numCols === 1 ? 'Izgara' : 'Liste'}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.chipButton,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-          onPress={() => setPageParam((prev) => (prev === 1 ? 2 : 1))}
-        >
-          <Text style={[styles.chipText, { color: colors.text }]}>
-            Sayfa {pageParam}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.metaRow}>
-        <Text style={[styles.totalText, { color: colors.subtext }]}>
-          Toplam {processedStarships.length} kayıt
+          {numCols === 1 ? 'grid Görünümü' : 'Liste Görünümü'}
         </Text>
-
-        <View style={styles.switchGroup}>
-          <Text style={[styles.switchLabel, { color: colors.subtext }]}>
-            Model Göster
-          </Text>
-          <Switch
-            value={showSubtitle}
-            onValueChange={setShowSubtitle}
-            trackColor={{ false: '#374151', true: '#93C5FD' }}
-            thumbColor={showSubtitle ? colors.accent : '#9CA3AF'}
-          />
-        </View>
-      </View>
+      </TouchableOpacity>
 
       <FlatList
         key={numCols}
         numColumns={numCols}
-        data={processedStarships}
+        data={filteredStarships}
         keyExtractor={(item) => item.url}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => (
-          <View
-            style={[styles.separator, { backgroundColor: colors.border }]}
-          />
-        )}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: colors.subtext }]}>
-            Sonuç bulunamadı
-          </Text>
+          <Text style={styles.emptyText}>Sonuç bulunamadı</Text>
         }
       />
     </View>
@@ -367,35 +255,43 @@ export default function ListScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0B0E14',
   },
   centerContainer: {
     flex: 1,
+    backgroundColor: '#0B0E14',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   statusText: {
+    color: '#F9FAFB',
     fontSize: 16,
     marginTop: 12,
   },
   errorText: {
+    color: '#EF4444',
     fontSize: 16,
     textAlign: 'center',
     marginTop: 12,
     marginBottom: 20,
   },
   retryButton: {
+    backgroundColor: '#FFE81F',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryButtonText: {
+    color: '#0B0E14',
     fontWeight: 'bold',
     fontSize: 16,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#161B26',
+    borderColor: '#1F2937',
     marginHorizontal: 16,
     marginTop: 12,
     marginBottom: 8,
@@ -408,45 +304,34 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    color: '#F9FAFB',
     paddingVertical: 10,
     fontSize: 15,
   },
-  controlsRow: {
+  layoutButton: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginBottom: 6,
-    gap: 6,
-  },
-  chipButton: {
-    flex: 1,
-    paddingVertical: 7,
-    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#161B26',
+    borderColor: '#1F2937',
     borderWidth: 1,
-    alignItems: 'center',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingVertical: 10,
+    borderRadius: 10,
+    gap: 8,
   },
-  chipText: {
-    fontSize: 13,
+  layoutButtonActive: {
+    backgroundColor: '#FFE81F',
+    borderColor: '#FFE81F',
+  },
+  layoutButtonText: {
+    color: '#FFE81F',
+    fontSize: 14,
     fontWeight: '600',
   },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginBottom: 4,
-  },
-  totalText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  switchGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  switchLabel: {
-    fontSize: 12,
-    marginRight: 6,
+  layoutButtonTextActive: {
+    color: '#0B0E14',
   },
   listContent: {
     paddingHorizontal: 16,
@@ -460,9 +345,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginVertical: 4,
     borderWidth: 1,
+    borderColor: '#1F2937',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.25,
     shadowRadius: 3,
     elevation: 3,
   },
@@ -470,11 +356,13 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
+    backgroundColor: '#FFE81F',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   avatarText: {
+    color: '#0B0E14',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -483,27 +371,31 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   shipName: {
+    color: '#FFE81F',
     fontSize: 16,
     fontWeight: '700',
   },
   shipModel: {
+    color: '#9CA3AF',
     fontSize: 12,
     marginTop: 2,
   },
   separator: {
     height: 1,
+    backgroundColor: '#1F2937',
     marginVertical: 2,
-    opacity: 0.5,
   },
   footerContainer: {
     marginTop: 10,
     alignItems: 'center',
   },
   loadMoreErrorText: {
+    color: '#EF4444',
     fontSize: 13,
     marginBottom: 8,
   },
   loadMoreButton: {
+    backgroundColor: '#FFE81F',
     paddingVertical: 12,
     paddingHorizontal: 28,
     borderRadius: 8,
@@ -511,6 +403,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadMoreText: {
+    color: '#0B0E14',
     fontWeight: 'bold',
     fontSize: 15,
   },
@@ -518,6 +411,7 @@ const styles = StyleSheet.create({
     height: 16,
   },
   emptyText: {
+    color: '#9CA3AF',
     textAlign: 'center',
     marginTop: 32,
     fontSize: 15,

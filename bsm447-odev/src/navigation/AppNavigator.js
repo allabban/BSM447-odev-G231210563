@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Modal,
-  Switch,
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
@@ -16,14 +15,12 @@ import ListScreen from '../screens/ListScreen';
 import DetailScreen from '../screens/DetailScreen';
 import SavedScreen from '../screens/SavedScreen';
 import AboutScreen from '../screens/AboutScreen';
-import { useTheme } from '../context/ThemeContext';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function MainTabs({ navigation }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { isLight, colors, toggleTheme } = useTheme();
 
   const goToTab = (tabName) => {
     setDrawerOpen(false);
@@ -34,8 +31,8 @@ function MainTabs({ navigation }) {
     <>
       <Tab.Navigator
         screenOptions={({ route }) => ({
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.accent,
+          headerStyle: { backgroundColor: '#0B0E14' },
+          headerTintColor: '#FFE81F',
           headerTitleStyle: { fontWeight: 'bold' },
           headerTitleAlign: 'center',
           headerLeft: () => (
@@ -43,15 +40,15 @@ function MainTabs({ navigation }) {
               onPress={() => setDrawerOpen(true)}
               style={{ marginLeft: 16 }}
             >
-              <Ionicons name="menu" size={26} color={colors.accent} />
+              <Ionicons name="menu" size={26} color="#FFE81F" />
             </TouchableOpacity>
           ),
           tabBarStyle: {
-            backgroundColor: colors.background,
-            borderTopColor: colors.border,
+            backgroundColor: '#0B0E14',
+            borderTopColor: '#1F2937',
           },
-          tabBarActiveTintColor: colors.accent,
-          tabBarInactiveTintColor: colors.subtext,
+          tabBarActiveTintColor: '#FFE81F',
+          tabBarInactiveTintColor: '#9CA3AF',
           tabBarIcon: ({ focused, color, size }) => {
             let iconName;
             if (route.name === 'ListTab') {
@@ -82,7 +79,6 @@ function MainTabs({ navigation }) {
         />
       </Tab.Navigator>
 
-      {/* Sol Yan Menü (Drawer) */}
       <Modal
         visible={drawerOpen}
         transparent
@@ -90,77 +86,36 @@ function MainTabs({ navigation }) {
         onRequestClose={() => setDrawerOpen(false)}
       >
         <View style={styles.overlay}>
-          <SafeAreaView
-            style={[
-              styles.drawer,
-              { backgroundColor: colors.background, borderRightColor: colors.border },
-            ]}
-          >
-            <View style={{ flex: 1 }}>
-              <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
-                <Ionicons name="planet" size={32} color={colors.accent} />
-                <Text style={[styles.drawerTitle, { color: colors.accent }]}>
-                  Star Wars Ansiklopedisi
-                </Text>
-                <Text style={[styles.drawerSub, { color: colors.subtext }]}>
-                  K24 · Yıldız Gemileri
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => goToTab('ListTab')}
-              >
-                <Ionicons name="rocket-outline" size={22} color={colors.accent} />
-                <Text style={[styles.drawerItemText, { color: colors.text }]}>
-                  Yıldız Gemileri
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => goToTab('SavedTab')}
-              >
-                <Ionicons name="bookmark-outline" size={22} color={colors.accent} />
-                <Text style={[styles.drawerItemText, { color: colors.text }]}>
-                  Kaydedilenler
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => goToTab('AboutTab')}
-              >
-                <Ionicons
-                  name="information-circle-outline"
-                  size={22}
-                  color={colors.accent}
-                />
-                <Text style={[styles.drawerItemText, { color: colors.text }]}>
-                  Hakkında
-                </Text>
-              </TouchableOpacity>
+          <SafeAreaView style={styles.drawer}>
+            <View style={styles.drawerHeader}>
+              <Ionicons name="planet" size={32} color="#FFE81F" />
+              <Text style={styles.drawerTitle}>Star Wars Ansiklopedisi</Text>
+              <Text style={styles.drawerSub}>K24 · Yıldız Gemileri</Text>
             </View>
 
-            {/* Aydınlık / Karanlık Tema Anahtarı */}
-            <View style={[styles.themeRow, { borderTopColor: colors.border }]}>
-              <View style={styles.themeLabelGroup}>
-                <Ionicons
-                  name={isLight ? 'sunny' : 'moon'}
-                  size={20}
-                  color={colors.accent}
-                />
-                <Text style={[styles.themeLabel, { color: colors.text }]}>
-                  Aydınlık Mod
-                </Text>
-              </View>
-              <Switch
-                value={isLight}
-                onValueChange={toggleTheme}
-                trackColor={{ false: '#374151', true: '#93C5FD' }}
-                thumbColor={isLight ? colors.accent : '#FFE81F'}
-              />
-            </View>
+            <TouchableOpacity
+              style={styles.drawerItem}
+              onPress={() => goToTab('ListTab')}
+            >
+              <Ionicons name="rocket-outline" size={22} color="#FFE81F" />
+              <Text style={styles.drawerItemText}>Yıldız Gemileri</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.drawerItem}
+              onPress={() => goToTab('SavedTab')}
+            >
+              <Ionicons name="bookmark-outline" size={22} color="#FFE81F" />
+              <Text style={styles.drawerItemText}>Kaydedilenler</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.drawerItem}
+              onPress={() => goToTab('AboutTab')}
+            >
+              <Ionicons name="information-circle-outline" size={22} color="#FFE81F" />
+              <Text style={styles.drawerItemText}>Hakkında</Text>
+            </TouchableOpacity>
           </SafeAreaView>
 
           <TouchableOpacity
@@ -175,13 +130,11 @@ function MainTabs({ navigation }) {
 }
 
 export default function AppNavigator() {
-  const { colors } = useTheme();
-
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.accent,
+        headerStyle: { backgroundColor: '#0B0E14' },
+        headerTintColor: '#FFE81F',
         headerTitleStyle: { fontWeight: 'bold' },
       }}
     >
@@ -210,22 +163,26 @@ const styles = StyleSheet.create({
   drawer: {
     width: '72%',
     maxWidth: 290,
+    backgroundColor: '#0B0E14',
     borderRightWidth: 1,
+    borderRightColor: '#1F2937',
     paddingTop: 24,
-    justifyContent: 'space-between',
   },
   drawerHeader: {
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
+    borderBottomColor: '#1F2937',
     marginBottom: 12,
   },
   drawerTitle: {
+    color: '#FFE81F',
     fontSize: 18,
     fontWeight: 'bold',
     marginTop: 10,
   },
   drawerSub: {
+    color: '#9CA3AF',
     fontSize: 13,
     marginTop: 2,
   },
@@ -236,26 +193,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   drawerItemText: {
+    color: '#F9FAFB',
     fontSize: 16,
     marginLeft: 14,
     fontWeight: '500',
-  },
-  themeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-  },
-  themeLabelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  themeLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginLeft: 10,
   },
   backdrop: {
     flex: 1,
