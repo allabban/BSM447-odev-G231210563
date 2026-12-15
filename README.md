@@ -3,7 +3,7 @@
 
 ## Proje Bilgileri
 * **Öğrenci No:** G231210563
-* **Ad Soyad:** Abdullah
+* **Ad Soyad:** Abdullah Allabban
 * **Ders:** BSM447 – Mobil Uygulama Geliştirme
 * **Atanan Konu ve Varyant:** K24 – Star Wars Ansiklopedisi (Varyant c: Yıldız Gemileri / SWAPI)
 * **Atanan Ek Kural:** Ek Kural #5 – Yükleniyor ve Hata Ekranı (`ActivityIndicator` ile yükleme göstergesi, ağ/sunucu hatalarında kullanıcı dostu hata mesajı ve `"Tekrar dene"` butonu) + Karanlık / Aydınlık Tema Desteği
